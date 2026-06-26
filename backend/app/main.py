@@ -1,7 +1,9 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+
 from app.services.llm_service import get_available_models, analyze_idea_with_llm
+from app.services.paper_search_service import search_arxiv_papers
 
 app = FastAPI(
     title="Research Paper Writer AI",
@@ -14,6 +16,9 @@ class IdeaRequest(BaseModel):
     idea: str
     model: str
 
+class PaperSearchRequest(BaseModel):
+    query: str
+    max_results: int = 10
 
 @app.get("/")
 def home():
@@ -27,6 +32,20 @@ def models():
     available_models = get_available_models()
     return {
         "models": available_models
+    }
+
+
+@app.post("/search-papers")
+def search_papers(request: PaperSearchRequest):
+    papers = search_arxiv_papers(
+        query=request.query,
+        max_results=request.max_results
+    )
+
+    return {
+        "query": request.query,
+        "total": len(papers),
+        "papers": papers
     }
 
 
