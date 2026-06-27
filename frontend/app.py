@@ -2,6 +2,8 @@ import streamlit as st
 import requests
 from io import BytesIO
 from docx import Document
+import os
+
 
 def create_docx_from_text(paper_text: str):
     doc = Document()
@@ -43,7 +45,9 @@ def create_docx_from_text(paper_text: str):
 
     return buffer
 
-BACKEND_URL = "http://localhost:8000"
+#BACKEND_URL = "http://localhost:8000"
+
+BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
 
 st.set_page_config(
     page_title="Research Paper Writer AI",
