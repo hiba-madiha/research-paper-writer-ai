@@ -11,6 +11,14 @@ from app.services.llm_service import (
     analyze_research_gaps
 )
 
+from app.services.llm_service import (
+    get_available_models,
+    analyze_idea_with_llm,
+    analyze_research_gaps,
+    discuss_research_direction,
+    summarize_research_discussion
+)
+
 
 app = FastAPI(
     title="Research Paper Writer AI",
@@ -32,6 +40,20 @@ class GapAnalysisRequest(BaseModel):
     idea: str
     model: str
     papers: list
+
+class DiscussionRequest(BaseModel):
+    idea: str
+    gap_analysis: str
+    user_message: str
+    chat_history: list
+    model: str
+
+
+class DiscussionSummaryRequest(BaseModel):
+    idea: str
+    gap_analysis: str
+    chat_history: list
+    model: str
 
 
 
@@ -92,4 +114,33 @@ def analyze_gaps(request: GapAnalysisRequest):
         "idea": request.idea,
         "model": request.model,
         "gap_analysis": gap_analysis
+    }
+    
+    
+@app.post("/discussion-chat")
+def discussion_chat(request: DiscussionRequest):
+    response = discuss_research_direction(
+        idea=request.idea,
+        gap_analysis=request.gap_analysis,
+        user_message=request.user_message,
+        chat_history=request.chat_history,
+        model=request.model
+    )
+
+    return {
+        "response": response
+    }
+
+
+@app.post("/summarize-discussion")
+def summarize_discussion(request: DiscussionSummaryRequest):
+    summary = summarize_research_discussion(
+        idea=request.idea,
+        gap_analysis=request.gap_analysis,
+        chat_history=request.chat_history,
+        model=request.model
+    )
+
+    return {
+        "summary": summary
     }

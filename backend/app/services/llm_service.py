@@ -77,11 +77,99 @@ Your task:
 1. Summarize the common theme of these papers.
 2. Identify research gaps.
 3. Explain limitations in existing work.
-4. Recommend one strong innovative research direction.
-5. Suggest possible methodology.
-6. Suggest a tentative paper title.
+4. Recommend five strong innovative research directions.
+5. Suggest possible methodology for each of these directions.
+6. Suggest a tentative paper title for all five of these ideas.
 
 Keep the response structured and clear.
+"""
+
+    return call_ollama(model, prompt)
+    
+ 
+ 
+ 
+ 
+ 
+def discuss_research_direction(
+    idea: str,
+    gap_analysis: str,
+    user_message: str,
+    chat_history: list,
+    model: str
+):
+    history_text = ""
+
+    for msg in chat_history:
+        role = msg.get("role", "user")
+        content = msg.get("content", "")
+        history_text += f"{role.upper()}: {content}\n"
+
+    prompt = f"""
+You are an expert research mentor.
+
+Research Idea:
+{idea}
+
+Gap Analysis:
+{gap_analysis}
+
+Previous Discussion:
+{history_text}
+
+User's New Message:
+{user_message}
+
+Your task:
+- Discuss the research direction with the user.
+- Improve the idea.
+- Ask useful questions if needed.
+- Suggest methodology, novelty, experiments, datasets, and evaluation.
+- Keep answer clear and helpful.
+"""
+
+    return call_ollama(model, prompt)
+
+
+def summarize_research_discussion(
+    idea: str,
+    gap_analysis: str,
+    chat_history: list,
+    model: str
+):
+    history_text = ""
+
+    for msg in chat_history:
+        role = msg.get("role", "user")
+        content = msg.get("content", "")
+        history_text += f"{role.upper()}: {content}\n"
+
+    prompt = f"""
+You are a research paper planning assistant.
+
+Research Idea:
+{idea}
+
+Gap Analysis:
+{gap_analysis}
+
+Full Discussion:
+{history_text}
+
+Create a clean final research plan with these sections:
+
+1. Final Research Title
+2. Research Problem
+3. Research Gap
+4. Proposed Solution
+5. Novelty
+6. Methodology
+7. Expected Contributions
+8. Possible Experiments
+9. Evaluation Metrics
+10. Final Paper Outline
+
+Make it structured and ready for user approval.
 """
 
     return call_ollama(model, prompt)
