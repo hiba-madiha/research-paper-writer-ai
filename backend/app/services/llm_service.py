@@ -173,3 +173,68 @@ Make it structured and ready for user approval.
 """
 
     return call_ollama(model, prompt)
+    
+    
+    
+
+def generate_ieee_research_paper(
+    approved_plan: str,
+    idea: str,
+    gap_analysis: str,
+    papers: list,
+    model: str
+):
+    references_text = ""
+
+    for i, paper in enumerate(papers, start=1):
+        references_text += f"""
+[{i}]
+Title: {paper.get("title")}
+Authors: {", ".join(paper.get("authors", []))}
+Published: {paper.get("published")}
+Link: {paper.get("link")}
+Abstract: {paper.get("summary")}
+"""
+
+    prompt = f"""
+You are an expert academic research paper writer.
+
+Write a complete IEEE-style research paper based on the approved research plan.
+
+User Research Idea:
+{idea}
+
+Research Gap Analysis:
+{gap_analysis}
+
+Approved Final Research Plan:
+{approved_plan}
+
+Related Papers:
+{references_text}
+
+Write the paper in IEEE-style structure with these sections:
+
+Title
+Abstract
+Keywords
+I. Introduction
+II. Related Work
+III. Problem Statement
+IV. Proposed Methodology
+V. System Architecture
+VI. Experimental Setup
+VII. Expected Results and Discussion
+VIII. Conclusion
+References
+
+Important rules:
+- Use formal academic language.
+- Do not invent fake exact results.
+- If real experiments are not available, write expected results carefully.
+- Use the given related papers in the References section.
+- Keep references in IEEE-like numbered format.
+- Make the paper detailed and well structured.
+"""
+
+    return call_ollama(model, prompt)

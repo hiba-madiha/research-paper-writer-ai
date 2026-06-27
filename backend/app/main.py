@@ -19,6 +19,15 @@ from app.services.llm_service import (
     summarize_research_discussion
 )
 
+from app.services.llm_service import (
+    get_available_models,
+    analyze_idea_with_llm,
+    analyze_research_gaps,
+    discuss_research_direction,
+    summarize_research_discussion,
+    generate_ieee_research_paper
+)
+
 
 app = FastAPI(
     title="Research Paper Writer AI",
@@ -55,7 +64,15 @@ class DiscussionSummaryRequest(BaseModel):
     chat_history: list
     model: str
 
-
+class PaperGenerationRequest(BaseModel):
+    approved_plan: str
+    idea: str
+    gap_analysis: str
+    papers: list
+    model: str
+    
+    
+    
 
 
 @app.get("/")
@@ -143,4 +160,18 @@ def summarize_discussion(request: DiscussionSummaryRequest):
 
     return {
         "summary": summary
+    }
+    
+@app.post("/generate-paper")
+def generate_paper(request: PaperGenerationRequest):
+    paper = generate_ieee_research_paper(
+        approved_plan=request.approved_plan,
+        idea=request.idea,
+        gap_analysis=request.gap_analysis,
+        papers=request.papers,
+        model=request.model
+    )
+
+    return {
+        "paper": paper
     }
